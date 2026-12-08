@@ -24,6 +24,14 @@ class TranslatedPage:
     translated_text: str      # 日本語訳（マークダウン見出し # / ## / ### を含む）
     skipped: bool = False     # 翻訳対象外と判定されたか
     skip_reason: str = ""     # スキップ理由（著作権ページ等）
+    failed: bool = False      # 取り直しても翻訳できなかったか
+    error: str = ""           # 失敗したときのエラー内容
+
+
+FAILED_PAGE_NOTE = "（このページは翻訳できませんでした。原書の該当ページをご確認ください）"
+# 失敗したページがこの割合を超えたら、PDFを作らずに全体をエラーにする
+# （APIキーの上限到達など、ページの問題ではない失敗を見逃さないため）
+MAX_FAILED_RATIO = 0.1
 
 
 MAX_CHARS_PER_CHUNK = 6000   # 1リクエストで翻訳する原文の最大文字数
@@ -119,13 +127,22 @@ def translate_pages(
                 skipped=True,
                 skip_reason="空ページ",
             )
-        return _translate_one_page(
-            text=text,
-            client=client,
-            book_title=book_title,
-            style=style,
-            page_number=page_num,
-        )
+        # 1ページの失敗で本全体を止めない（そのページだけ注記を入れて先へ進む）
+        try:
+            return _translate_one_page(
+                text=text,
+                client=client,
+                book_title=book_title,
+                style=style,
+                page_number=page_num,
+            )
+        except Exception as e:
+            return TranslatedPage(
+                source_page_number=page_num,
+                translated_text=FAILED_PAGE_NOTE,
+                failed=True,
+                error=str(e)[:300],
+            )
 
     with ThreadPoolExecutor(max_workers=parallel) as executor:
         futures = {executor.submit(_job, p, t): p for p, t in work_items}
@@ -140,7 +157,14 @@ def translate_pages(
             elif progress_cb:
                 progress_cb(completed, total, f"p.{page} スキップ({tp.skip_reason})")
 
-    return [results[p] for p, _ in work_items]
+    ordered = [results[p] for p, _ in work_items]
+    failed = [tp for tp in ordered if tp.failed]
+    if total and len(failed) > max(3, total * MAX_FAILED_RATIO):
+        raise RuntimeError(
+            f"{total}ページ中{len(failed)}ページの翻訳に失敗したため中断しました。"
+            f"最初のエラー（原書 p.{failed[0].source_page_number}）: {failed[0].error}"
+        )
+    return ordered
 
 
 def _translate_one_page(

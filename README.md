@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 |------|------|
 | 用途 | 英語書籍PDF → 日本語訳PDF |
-| 翻訳エンジン | Gemini 2.5 Flash（有料枠想定） |
+| 翻訳エンジン | Gemini 3.8 Flash（有料枠想定。2.5 Flash は2026年12月1日に提供終了） |
 | インフラ | Python + Streamlit / Streamlit Community Cloud |
 | 認証 | ベーシック認証（共有パスワード） |
 | 課金モデル | BYOK（APIキーは利用者負担） |

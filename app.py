@@ -163,6 +163,13 @@ if start and uploaded:
             progress_cb=on_progress,
         )
 
+        failed_pages = [tp.source_page_number for tp in translated_pages if tp.failed]
+        if failed_pages:
+            st.warning(
+                f"{len(failed_pages)}ページは翻訳できなかったため、日本語訳PDFには注記を入れています"
+                f"（原書 p.{', p.'.join(map(str, failed_pages))}）。"
+            )
+
         # 3. PDF生成
         status_box.info("翻訳済みPDFを生成中…")
         jobs.update_job(job_id, status=jobs.STATUS_GENERATING)
