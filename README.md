@@ -36,6 +36,8 @@ streamlit run app.py
 ### Streamlit Cloud 環境
 
 GitHub `main` ブランチに push → 自動で再デプロイ。
+
+※ `core/` 等の中身だけを変えた push では、公開版のプロセスが古いプログラムを読み込んだまま動き続ける（2026-12-08 実測）。`requirements.txt` も一緒に更新するか、Streamlit Cloud の管理画面で Reboot する。
 APIキー・パスワードは Streamlit Cloud の Secrets で管理。
 
 設定例：

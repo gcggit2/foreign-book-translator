@@ -8,3 +8,4 @@ extra-streamlit-components>=0.1.71
 google-api-python-client>=2.130.0
 google-auth>=2.30.0
 google-auth-httplib2>=0.2.0
+# 2026-12-08 モデルを gemini-3.8-flash へ変更（Streamlit Cloud を再起動させるため、この行も更新）
